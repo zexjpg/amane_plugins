@@ -288,6 +288,8 @@ print(parse_nfo(decode_nfo(p.read_bytes(), ["utf-8-sig", "gb18030"]) or ""))
 
 ## 十、测试
 
+测试放在**仓库根目录的 `tests/`**（与本插件目录平级，不参与打包，说明见 `tests/README.md`）。
+
 ```bash
 python -m unittest discover -s tests      # 71 项，约 3 秒
 ```
