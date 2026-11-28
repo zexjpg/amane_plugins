@@ -50,6 +50,25 @@ Issue #231 里后续还有几个魔改版本（0.4.0 / 0.6.0 / 1.x），都走�
 
 数据目录：桌面版 `%LOCALAPPDATA%\Amane`，Docker 版容器内 `/data`。
 
+### 配套的播放器脚本（可选，与插件不是一回事）
+
+插件本身只提供码流，界面仍是 Amane 自带的播放面板。想换成浮窗 / 独立窗口播放（关闭即停流、
+记住播放位置），需要另装浏览器侧的配套脚本：
+
+> [`userscript/amane-float-player.user.js`](../userscript/amane-float-player.user.js) ·
+> 说明见 [`userscript/README.md`](../userscript/README.md)
+
+它**不是插件**，而是用户脚本（ScriptCat / Tampermonkey），装在你自己的浏览器里，因此不在本目录、
+也不进 zip——Amane 的插件没有界面权限（只有 `probe` / `resolve` / `subtitle` 三个钩子，
+不能加路由与页面），界面只能靠浏览器侧注入。两者关系：
+
+| | 跑在哪 | 负责 |
+|---|---|---|
+| `nas.local` 插件 | Amane 服务进程 | 这个条目有哪些文件、字幕在哪 |
+| 浮窗播放器脚本 | 你的浏览器 | 按钮、窗口、进度、收起自带的播放面板 |
+
+不装脚本也能正常播放，只是继续用 Amane 原来的播放面板。
+
 ---
 
 ## 三、播放能力到哪
