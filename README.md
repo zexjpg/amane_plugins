@@ -1,7 +1,7 @@
 # Amane 插件集合
 
 给 [Amane](https://github.com/sqzw-x/amane)（媒体元数据管理服务）写的第三方插件。每个插件一个目录，
-源码、说明与打包好的 zip 都在目录内，zip 同时发布在 [Releases](../../releases)。
+源码、说明与打包好的 zip 都在目录内，zip 同时发布在 [Releases](https://github.com/zexjpg/amane_plugins/releases)。
 
 Amane 的插件在服务进程内运行，可以执行任意代码、读写进程有权限的任何文件。**只安装你信任的插件，
 装之前先看源码。**
@@ -16,7 +16,7 @@ Amane 的插件在服务进程内运行，可以执行任意代码、读写进�
 
 **方式一：上传 zip（推荐）**
 
-1. 打开本仓库的 [Releases](../../releases)，下载对应插件的 zip（例如 `nfo.local-1.1.1.zip`）；
+1. 打开本仓库的 [Releases](https://github.com/zexjpg/amane_plugins/releases)，下载对应插件的 zip（例如 `nfo.local-1.1.1.zip`）；
 2. Amane 里进入「管理 → 插件」，点上传图标选择该 zip；
 3. 装好后打开插件开关。
 

@@ -31,7 +31,7 @@ nfo.local/
 
 插件目录必须名为 `nfo.local`，且包含 `plugin.py`。两种安装方式：
 
-1. **上传 zip**：从 [Releases](../../releases) 下载 `nfo.local-<版本>.zip`（本目录内也有一份同名 zip），
+1. **上传 zip**：从 [Releases](https://github.com/zexjpg/amane_plugins/releases) 下载 `nfo.local-<版本>.zip`（本目录内也有一份同名 zip），
    在「管理 → 插件」上传。zip 根或唯一顶层目录内必须含 `plugin.py`。
 2. **放目录**：整个目录复制到 `{数据目录}/plugins/sources/nfo.local/`，插件页点「重新加载」。
 
