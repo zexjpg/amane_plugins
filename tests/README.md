@@ -12,7 +12,8 @@ tests/
 │   └── plugin/__init__.py
 ├── test_nfo_plugin.py      # nfo.local：解析、标签清洗、番号归一、定位与索引
 ├── test_images.py          # nfo.local：图片发现、CD 兄弟图、临时图片服务
-└── test_plugin_smoke.py    # nfo.local：按宿主方式加载插件并跑完整 fetch()
+├── test_plugin_smoke.py    # nfo.local：按宿主方式加载插件并跑完整 fetch()
+└── test_nas_playback.py    # nas.local：字幕发现与转换、probe / resolve / subtitle 全链路
 ```
 
 ## 为什么要有桩
@@ -20,6 +21,10 @@ tests/
 Amane 的插件依赖 `pydantic` 与宿主提供的 `amane.plugin` 类型。仓库里没有宿主源码，所以
 `tests/_stub/` 按 `amane/plugin/__init__.py` 抄了一份同形的类型（字段名、签名一致，方法体为空）。
 这样测试可以在任何装了 `pydantic` 的 Python 上跑，不需要 Amane、不需要它的第三方依赖。
+
+桩覆盖两类能力：`FilmSourcePlugin`（影片刮削）与 `PlaybackPlugin`（播放源，含
+`PlaybackOffer` / `PlaybackQuery` / `FilePlaybackTarget` / `SubtitleTrack`）。
+`key` 与轨道 id 的路径字符集校验也照抄了宿主，写错会在测试期就炸，而不是装到真机上才发现。
 
 **宿主升级时要同步改桩**：字段名或签名变了而桩没改，冒烟测试会一直「通过」，但真机上会炸。
 
@@ -29,7 +34,7 @@ Amane 的插件依赖 `pydantic` 与宿主提供的 `amane.plugin` 类型。仓�
 python -m unittest discover -s tests
 ```
 
-需要 Python 3.13+ 与 `pydantic`（2.x）。当前共 71 项，约 3 秒。
+需要 Python 3.13+ 与 `pydantic`（2.x）。当前共 87 项，约 3 秒。
 
 ## 新增插件时怎么放测试
 

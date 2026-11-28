@@ -11,9 +11,9 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import ClassVar
+from typing import Annotated, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 PLUGIN_API_VERSION = "1"
 
@@ -152,6 +152,117 @@ class FilmSourcePlugin(_ConfiguredPlugin):
     def build(self, context: PluginContext, config: BaseModel) -> FilmSourceProvider: ...
 
 
+# --- 播放源 (与 src/amane/plugins/api.py 同形) ---------------------------------
+
+#: 进路径的标识 (流的 key, 字幕轨道 id) 的字符集, 与宿主路由层同一个常量.
+PATH_SEGMENT_PATTERN = r"^[a-zA-Z0-9._-]{1,64}$"
+
+
+def _reject_dots(value: str) -> str:
+    if value in {".", ".."}:
+        raise ValueError("进路径的标识不允许是 . 或 ..")
+    return value
+
+
+PathSegment = Annotated[str, StringConstraints(pattern=PATH_SEGMENT_PATTERN), AfterValidator(_reject_dots)]
+
+
+class SubtitleTrack(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: PathSegment
+    label: str
+    language: str | None = None
+
+
+class PlaybackMediaFile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: int
+    path: str
+    size: int | None = None
+    content_type: str = "censored"
+    mosaic: str | None = None
+    has_subtitle: bool = False
+    definition: str | None = None
+    library_id: int = 1
+    library_path: str | None = None
+
+
+class PlaybackQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    metadata_id: int
+    number: str
+    title: str | None = None
+    actors: list[str] = Field(default_factory=list)
+    studio: str | None = None
+    publisher: str | None = None
+    release: str | None = None
+    runtime: int | None = None
+    tags: list[str] = Field(default_factory=list)
+    series: str | None = None
+    plot: str | None = None
+    directors: list[str] = Field(default_factory=list)
+    source_urls: dict[str, str] = Field(default_factory=dict)
+    external_ids: dict[str, str] = Field(default_factory=dict)
+    files: tuple[PlaybackMediaFile, ...] = ()
+    selected_key: str | None = None
+
+
+class PlaybackOffer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    key: PathSegment
+    name: str = Field(min_length=1)
+    content_type: str
+    seekable: bool = True
+    unavailable: str | None = Field(default=None, min_length=1)
+    subtitles: tuple[SubtitleTrack, ...] = ()
+
+
+CacheTtl = Annotated[float, Field(gt=0, allow_inf_nan=False)]
+
+
+class FilePlaybackTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["file"] = "file"
+    path: Path
+    content_type: str
+    cache_ttl: CacheTtl | None = None
+
+
+class UpstreamPlaybackTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["upstream"] = "upstream"
+    url: str
+    headers: dict[str, str] = Field(default_factory=dict)
+    content_type: str | None = None
+    cache_ttl: CacheTtl | None = None
+
+
+PlaybackTarget = FilePlaybackTarget | UpstreamPlaybackTarget
+
+
+class PlaybackProvider(ABC):
+    @abstractmethod
+    async def probe(self, query: PlaybackQuery) -> tuple[PlaybackOffer, ...]: ...
+
+    @abstractmethod
+    async def resolve(self, query: PlaybackQuery) -> PlaybackTarget | None: ...
+
+    async def subtitle(self, query: PlaybackQuery, track_id: str) -> str | UpstreamPlaybackTarget | None:
+        return None
+
+
+class PlaybackPlugin(_ConfiguredPlugin):
+    @abstractmethod
+    def build_playback(self, context: PluginContext, config: BaseModel) -> PlaybackProvider: ...
+
+
+
 __all__ = [
     "PLUGIN_API_VERSION",
     "ConnectivityOutcome",
@@ -159,15 +270,24 @@ __all__ = [
     "EmptyPluginConfig",
     "FailureReason",
     "FetchOptions",
+    "FilePlaybackTarget",
     "FilmActor",
     "FilmSourcePlugin",
     "FilmSourceProvider",
     "MediaMetadata",
+    "PlaybackMediaFile",
+    "PlaybackOffer",
+    "PlaybackPlugin",
+    "PlaybackProvider",
+    "PlaybackQuery",
+    "PlaybackTarget",
     "PluginContext",
     "SearchQuery",
     "SkipReason",
     "SourceCapability",
     "SourceDescriptor",
     "SourceError",
+    "SubtitleTrack",
+    "UpstreamPlaybackTarget",
     "film_actors",
 ]
