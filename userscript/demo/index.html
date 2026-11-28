@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amane 浮窗播放器 · 演示</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 24px 120px;
+    font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f6f7f9; color: #1d2025;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-weight: 500; }
+  .hint { color: #6b7280; font-size: 12px; margin-bottom: 20px; }
+  .card {
+    background: #fff; border: 1px solid #e3e5e8; border-radius: 12px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  .card-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; }
+  .stack { display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .col { min-width: 0; flex: 1; }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: #eef1f4; color: #4b5563; flex: none;
+  }
+  .icon-btn {
+    width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent;
+    cursor: pointer; color: #6b7280; flex: none;
+  }
+  .icon-btn:hover { background: #eef1f4; }
+  .para { color: #4b5563; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PRED-870 · 演示条目</h1>
+    <div class="hint">
+      这是本地演示页，模拟 Amane 详情页的「关联文件」区块，用来验证浮窗播放器的交互。
+      真实环境里这些按钮由油猴脚本注入到 Amane 页面上。
+    </div>
+
+    <div class="card">
+      <div class="card-title">简介</div>
+      <div class="para">
+        拖动窗口标题栏可移动，双击标题栏最大化，右下角斜纹可缩放，最小化后右上角胶囊可还原。
+        关闭窗口会立刻把 <code>&lt;video&gt;</code> 的 src 摘掉并 <code>load()</code>，连接立即中止。
+      </div>
+    </div>
+
+    <div class="card mantine-Card-root" id="builtin-panel">
+      <div class="card-title">播放</div>
+      <div class="para" style="color:#6b7280">这是 Amane 内置播放面板的替身。脚本默认把它整块收起，
+        在右下角「浮窗播放」开关里可以放出来。</div>
+      <video slot="media" src="/api/playback/nas.local/1/streams/f1" preload="metadata"
+             style="width:100%;max-width:420px;background:#000;border-radius:8px;margin-top:8px"></video>
+    </div>
+
+    <div class="card">
+      <div class="card-title">关联文件</div>
+      <div class="stack">
+        <div class="row">
+          <div class="col" style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
+            <p class="mantine-Text-root" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12px">D:\LTX\PRED-870\PRED-870.mp4</p>
+            <div><span class="badge">indexed</span></div>
+          </div>
+          <span class="badge">indexed</span>
+          <button class="icon-btn" title="在媒体库中打开">▤</button>
+        </div>
+        <div class="row">
+          <div class="col" style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
+            <p class="mantine-Text-root" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12px">D:\LTX\STAR-471-U\STAR-471-U.mp4</p>
+            <div><span class="badge">indexed</span></div>
+          </div>
+          <span class="badge">indexed</span>
+          <button class="icon-btn" title="在媒体库中打开">▤</button>
+        </div>
+        <div class="row">
+          <div class="col" style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
+            <p class="mantine-Text-root" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12px">D:\LTX\BROKEN\BROKEN.mp4</p>
+            <div><span class="badge">missing</span></div>
+          </div>
+          <span class="badge">missing</span>
+          <button class="icon-btn" title="在媒体库中打开">▤</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">填充内容（模拟页面正文）</div>
+      <div class="para">
+        浮窗不占用这块排版。视频在独立的小窗里播放，这个页面照常滚动、照常浏览。
+      </div>
+    </div>
+
+    <div class="card" id="debug-card">
+      <div class="card-title">调试读数（演示页专用）</div>
+      <pre id="debug-log" style="margin:0;font-size:11px;line-height:1.5;color:#4b5563;white-space:pre-wrap">等待事件…</pre>
+      <button id="debug-fire" type="button" style="margin-top:8px">自测：程序化点击第一个「播放」</button>
+      <button id="debug-progress" type="button" style="margin-top:8px">看 localStorage 里的进度</button>
+      <button id="debug-seek" type="button" style="margin-top:8px">模拟看到第 10 秒</button>
+      <button id="debug-fake" type="button" style="margin-top:8px">写入假进度 f1=10/20</button>
+      <button id="debug-clear" type="button" style="margin-top:8px">清空进度</button>
+    </div>
+  </div>
+
+<script>
+/* 模拟 Amane 的播放源接口：真实环境里由同源 cookie 鉴权，这里直接返回 */
+(function () {
+  var streams = {
+    items: [
+      {
+        key: "f1",
+        name: "PRED-870.mp4",
+        content_type: "video/mp4",
+        available: true,
+        seekable: true,
+        detail: null,
+        href: "/sample.mp4",
+        subtitles: [
+          { id: "s0", label: "简体中文 · PRED-870.chs.srt", language: "zh-CN", href: "/subs-zh.vtt" },
+          { id: "s1", label: "English · PRED-870.eng.vtt", language: "en", href: "/subs-en.vtt" }
+        ]
+      },
+      {
+        key: "f2",
+        name: "STAR-471-U.mp4",
+        content_type: "video/mp4",
+        available: true,
+        seekable: true,
+        detail: null,
+        href: "/sample.mp4",
+        subtitles: [
+          { id: "s0", label: "简体中文 · STAR-471-U.chs.srt", language: "zh-CN", href: "/subs-zh.vtt" }
+        ]
+      },
+      {
+        key: "f3",
+        name: "BROKEN.mp4",
+        content_type: "video/mp4",
+        available: false,
+        seekable: false,
+        detail: "文件不在磁盘上",
+        href: "/sample.mp4",
+        subtitles: []
+      }
+    ]
+  };
+
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    if (url.indexOf("/api/playback/") === 0) {
+      return Promise.resolve(new Response(JSON.stringify(streams), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      }));
+    }
+    return realFetch(input, init);
+  };
+})();
+</script>
+<script>
+/* 演示页专用：把子窗口回传的消息显示出来，方便确认"独立窗口"真的起来了 */
+(function () {
+  var log = document.getElementById("debug-log");
+  var lines = [];
+  function push(text) {
+    lines.push(new Date().toLocaleTimeString() + "  " + text);
+    log.textContent = lines.slice(-8).join("\n");
+  }
+  window.addEventListener("message", function (event) {
+    var data = event.data || {};
+    if (!data.afp) return;
+    push("收到 " + data.afp + "  " + (data.detail || data.title || (data.w ? data.w + "x" + data.h : "")));
+  });
+  window.addEventListener("error", function (event) {
+    push("页面错误: " + event.message);
+  });
+  setTimeout(function () {
+    push("演示页就绪（脚本 " + (window.__amaneFloatPlayer || "未加载") + "）");
+  }, 0);
+
+  document.getElementById("debug-progress").addEventListener("click", function () {
+    push("progress = " + (localStorage.getItem("amane-fp-progress") || "(空)"));
+  });
+
+  function poke() {
+    // 触发一次 DOM 变动，让脚本的 MutationObserver 重新扫描按钮
+    var d = document.createElement("div");
+    d.style.display = "none";
+    document.body.appendChild(d);
+    setTimeout(function () {
+      document.body.removeChild(d);
+    }, 0);
+  }
+
+  document.getElementById("debug-fake").addEventListener("click", function () {
+    localStorage.setItem(
+      "amane-fp-progress",
+      JSON.stringify({ f1: { t: 10, d: 20, at: Date.now() } })
+    );
+    push("已写入假进度 f1 = 10/20");
+    poke();
+  });
+
+  document.getElementById("debug-clear").addEventListener("click", function () {
+    localStorage.removeItem("amane-fp-progress");
+    push("已清空进度");
+    poke();
+  });
+
+  document.getElementById("debug-seek").addEventListener("click", function () {
+    var v = document.querySelector(".afp-win video");
+    if (!v) {
+      push("没有浮窗播放器");
+      return;
+    }
+    push("duration=" + v.duration + " → currentTime=10 并派发 timeupdate");
+    v.currentTime = 10;
+    v.dispatchEvent(new Event("timeupdate"));
+  });
+
+  document.getElementById("debug-fire").addEventListener("click", function () {
+    var button = document.querySelector(".afp-btn");
+    if (!button) {
+      push("没有找到行内按钮");
+      return;
+    }
+    push("程序化点击 data-afp-key=" + button.getAttribute("data-afp-key"));
+    button.click();
+  });
+})();
+</script>
+<script src="../amane-float-player.user.js"></script>
+</body>
+</html>

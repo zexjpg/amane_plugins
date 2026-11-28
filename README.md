@@ -26,11 +26,16 @@ amane_plugins/
 │   ├── plugin.py               入口，导出 Plugin 类
 │   ├── 其它 .py                相对导入的模块（尽量纯标准库）
 │   └── <插件 ID>-<版本>.zip    可直接上传的打包产物
+├── userscript/                 配套的用户脚本（不是插件，不参与打包）
+│   ├── README.md               安装、用法、常见问题
+│   ├── amane-float-player.user.js
+│   └── demo/                   本地演示页，用来验证交互
 └── tests/                      仓库级公共测试与宿主桩，不是插件、不参与打包
     └── README.md               里面说明了桩的用途与新增测试的放法
 ```
 
-根目录的一级子文件夹只有两类：**插件文件夹**（名字 = 插件 ID）和 **tests**（公共测试）。
+根目录的一级子文件夹只有三类：**插件文件夹**（名字 = 插件 ID）、**tests**（公共测试）和
+**userscript**（浏览器侧的配套脚本，属于前端，不是 Amane 插件，不进 zip、不打 Release 的插件包）。
 
 ## 插件列表
 
@@ -38,6 +43,17 @@ amane_plugins/
 |---|---|---|---|---|
 | `nfo.local` | 1.1.1 | 影片刮削来源 | 把本地 `.nfo` 当作一路只读刮削来源，并把 nfo 同目录的海报/缩略图/背景图导入 Amane 资源库 | [nfo.local/README.md](nfo.local/README.md) |
 | `nas.local` | 0.2.0 | 播放源 | 播放已入库的本机文件，并把同目录的 `vtt` / `srt` / `ass` / `ssa` 字幕转成 WebVTT 挂成字幕轨；不转码 | [nas.local/README.md](nas.local/README.md) |
+
+## 配套脚本
+
+Amane 的插件没有界面权限（只有 `probe` / `resolve` / `subtitle` 三个钩子，不能加路由与页面），
+所以「换个播放器界面」这类需求只能落在浏览器侧。本仓库放了一个配套脚本：
+
+| 脚本 | 配合 | 能力 | 文档 |
+|---|---|---|---|
+| `amane-float-player` | `nas.local` 0.2.0+ | 详情页播放改成浮窗或独立窗口：点文件才加载、关闭即停流、记住播放位置、内置播放面板自动收起 | [userscript/README.md](userscript/README.md) |
+
+它不改 Amane 的任何安装文件，关掉就恢复原样。
 
 ## 安装
 
@@ -51,6 +67,10 @@ amane_plugins/
 
 把插件目录整体复制到 `{Amane 数据目录}/plugins/sources/<插件 ID>/`（目录名必须与插件 ID 完全一致），
 然后在插件页点「重新加载」。桌面版数据目录一般是 `%LOCALAPPDATA%\Amane`，Docker 版是容器内的 `/data`。
+
+**用户脚本（可选）**：装了 `nas.local` 之后，想要浮窗/独立窗口播放，再装
+[`userscript/amane-float-player.user.js`](userscript/amane-float-player.user.js)（需要 ScriptCat 或
+Tampermonkey），详见 [userscript/README.md](userscript/README.md)。
 
 **装完还要配一步**：影片刮削类插件不会自动参与刮削，需要到「设置 → 影片刮削 → 类型路由」把它加进
 对应内容类型的来源列表；再去「字段优先级」决定它排在首位（覆盖在线结果）还是末位（只兜底）。
