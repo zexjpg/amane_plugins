@@ -43,6 +43,8 @@ amane_plugins/
 |---|---|---|---|---|
 | `nfo.local` | 1.1.1 | 影片刮削来源 | 把本地 `.nfo` 当作一路只读刮削来源，并把 nfo 同目录的海报/缩略图/背景图导入 Amane 资源库 | [nfo.local/README.md](nfo.local/README.md) |
 | `nas.local` | 0.2.0 | 播放源 | 播放已入库的本机文件，并把同目录的 `vtt` / `srt` / `ass` / `ssa` 字幕转成 WebVTT 挂成字幕轨；不转码 | [nas.local/README.md](nas.local/README.md) |
+| `solver.fd2ppv` | 0.3.1 | 影片刮削来源 | fd2ppv.cc 的 FC2 元数据源：标题/发行日/时长/片商/女优/封面/剧照墙。渲染后端可配置——FlareSolverr 兼容 solver 优先，camofox 反检测浏览器兜底，撞 Cloudflare 自动取回页面 | [solver.fd2ppv/README.md](solver.fd2ppv/README.md) |
+| `solver.fc2cmadb` | 0.2.2 | 影片刮削来源 | fc2cmadb.com（FC2 无码库）的元数据源：直接拼 `/articles/{番号}` 不走搜索；HTTP 直连优先，登录墙/404 真伪判定走 camofox 渲染兜底；登录 cookie 可选（公开条目无需登录，登录后解锁隐藏条目与女优字段） | [solver.fc2cmadb/README.md](solver.fc2cmadb/README.md) |
 
 ## 配套脚本
 
@@ -101,6 +103,29 @@ Tampermonkey），详见 [userscript/README.md](userscript/README.md)。
 
 浏览器不能解码的容器（`mkv` / `avi` / `wmv` / `rmvb` / `ts` / `flv` 等）仍会出现在流列表里，但标注
 原因、点播会报错——那是浏览器的限制，不是插件能绕过的。详见 [nas.local/README.md](nas.local/README.md)。
+
+### solver.fd2ppv
+
+依赖**同机运行**的渲染服务（二选一或都配，按 `render_backend` 决定先后）：
+
+| 配置 | 建议 |
+|---|---|
+| `render_backend` | 默认 `solver`：FlareSolverr 兼容服务优先、camofox 兜底；只想用 camofox 就改成 `camofox` |
+| `solver_url` | FlareSolverr 兼容服务的地址（默认 `http://127.0.0.1:8191`） |
+| `camofox_url` | camofox-browser 服务地址（默认 `http://127.0.0.1:9377`） |
+
+装完到「设置 → 影片刮削 → 类型路由」把 `solver.fd2ppv` 加进 `fc2` 列表。无登录需求。
+
+### solver.fc2cmadb
+
+| 配置 | 建议 |
+|---|---|
+| `cookie` | **可选**。公开条目不登录也能刮；要登录隐藏条目和女优字段，粘浏览器 F12 的整条 Cookie 头 |
+| `camofox_api_key` | 与容器 `CAMOFOX_API_KEY` 一致；配了 cookie 时用它注入渲染会话 |
+| `camofox_url` | 默认 `http://127.0.0.1:9377` |
+
+同样把 `solver.fc2cmadb` 加进 `fc2` 路由。站点对匿名访问会把「登录隐藏条目」伪装成 404，
+插件撞 404 会回落渲染确认真伪，确见不到才按未收录处理。
 
 ## 常见问题
 
