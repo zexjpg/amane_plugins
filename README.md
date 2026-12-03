@@ -45,6 +45,7 @@ amane_plugins/
 | `nas.local` | 0.2.0 | 播放源 | 播放已入库的本机文件，并把同目录的 `vtt` / `srt` / `ass` / `ssa` 字幕转成 WebVTT 挂成字幕轨；不转码 | [nas.local/README.md](nas.local/README.md) |
 | `solver.fd2ppv` | 0.3.1 | 影片刮削来源 | fd2ppv.cc 的 FC2 元数据源：标题/发行日/时长/片商/女优/封面/剧照墙。渲染后端可配置——FlareSolverr 兼容 solver 优先，camofox 反检测浏览器兜底，撞 Cloudflare 自动取回页面 | [solver.fd2ppv/README.md](solver.fd2ppv/README.md) |
 | `solver.fc2cmadb` | 0.2.2 | 影片刮削来源 | fc2cmadb.com（FC2 无码库）的元数据源：直接拼 `/articles/{番号}` 不走搜索；HTTP 直连优先，登录墙/404 真伪判定走 camofox 渲染兜底；登录 cookie 可选（公开条目无需登录，登录后解锁隐藏条目与女优字段） | [solver.fc2cmadb/README.md](solver.fc2cmadb/README.md) |
+| `solver.supjav` | 0.3.0 | 影片刮削来源 | supjav.com（JAV 在线片库，有码/无码/FC2）的元数据源：站内搜索 → 详情页两跳结构，全站在 Cloudflare 后面——撞挑战自动调渲染后端（solver 优先/camofox 兜底）渲染目标页直接取 HTML；覆盖 fc2 / censored / uncensored 三条路由 | [solver.supjav/README.md](solver.supjav/README.md) |
 
 ## 配套脚本
 
