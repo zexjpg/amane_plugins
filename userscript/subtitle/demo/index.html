@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>FC2-4024599 · Amane 演示</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0f1116; color:#e6e8eb; font:14px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid #242a33; }
+  header b { font-weight:500; }
+  header small { color:#8b98a9; }
+  main { padding:18px; max-width:1080px; }
+  h1 { font-size:18px; font-weight:500; margin:0 0 4px; }
+  .meta { color:#8b98a9; font-size:12px; margin-bottom:12px; }
+  .card { background:#15181e; border:1px solid #242a33; border-radius:10px; padding:10px; }
+  video { width:100%; max-height:62vh; background:#000; border-radius:6px; display:block; }
+  .files { margin-top:14px; border:1px solid #242a33; border-radius:10px; overflow:hidden; }
+  .files h2 { font-size:13px; font-weight:500; margin:0; padding:9px 12px; background:#171b22; border-bottom:1px solid #242a33; }
+  .row { display:flex; gap:10px; align-items:center; padding:9px 12px; border-bottom:1px solid #1e242c; font-size:12px; }
+  .row:last-child { border-bottom:0; }
+  .row span.path { color:#9fb0c6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tip { margin-top:16px; padding:10px 12px; border-radius:8px; background:#141a22; border:1px solid #24303d; color:#9fb0c6; font-size:12px; }
+</style>
+</head>
+<body>
+<header><b>Amane 演示</b><small>本地脚手架 · 不连真实媒体库</small></header>
+<main>
+  <h1>FC2-4024599</h1>
+  <div class="meta">演示条目 · 本机文件 · 无字幕</div>
+
+  <div class="card">
+    <video id="demo-video" controls playsinline preload="metadata"
+           src="/api/playback/nas.local/1/streams/f1"></video>
+  </div>
+
+  <section class="files">
+    <h2>关联文件</h2>
+    <div class="row"><span class="path">/cd2/115/JAV/FC2/FC2-4024599/FC2-4024599.mp4</span></div>
+  </section>
+
+  <div class="tip">
+    演示环境：字幕搜索走本机代理（/__proxy），不连真实媒体库、不写任何文件。真实环境请装油猴脚本。
+  </div>
+</main>
+
+<script>
+  /* GM_xmlhttpRequest 垫片：把跨域请求交给本机服务端代发，这样不装油猴也能 <script src> 加载脚本 */
+  window.GM_xmlhttpRequest = function (options) {
+    var xhr = new XMLHttpRequest();
+    var target;
+    var crossOrigin = false;
+    try {
+      crossOrigin = new URL(options.url, location.href).origin !== location.origin;
+    } catch (e) {}
+    target = crossOrigin ? "/__proxy?url=" + encodeURIComponent(options.url) : options.url;
+    xhr.open(options.method || "GET", target, true);
+    if (crossOrigin) {
+      xhr.setRequestHeader("X-Proxy-Headers", JSON.stringify(options.headers || {}));
+    } else {
+      Object.keys(options.headers || {}).forEach(function (key) {
+        xhr.setRequestHeader(key, options.headers[key]);
+      });
+    }
+    xhr.responseType = options.responseType === "arraybuffer" ? "arraybuffer" : "text";
+    if (options.timeout) xhr.timeout = options.timeout;
+    xhr.onload = function () {
+      /* responseType 为 arraybuffer 时读 responseText 会抛 InvalidStateError, 必须先兜住 */
+      var text = null;
+      try { text = xhr.responseText; } catch (e) {}
+      options.onload && options.onload({ status: xhr.status, responseText: text, response: xhr.response });
+    };
+    xhr.onerror = function () { options.onerror && options.onerror(new Error("xhr error")); };
+    xhr.ontimeout = function () { options.ontimeout && options.ontimeout(new Error("timeout")); };
+    xhr.send(options.data == null ? null : options.data);
+  };
+</script>
+<script src="/amane-subtitle.user.js"></script>
+</body>
+</html>

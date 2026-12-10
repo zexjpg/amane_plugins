@@ -29,7 +29,11 @@ amane_plugins/
 ├── userscript/                 配套的用户脚本（不是插件，不参与打包）
 │   ├── README.md               安装、用法、常见问题
 │   ├── amane-float-player.user.js
-│   └── demo/                   本地演示页，用来验证交互
+│   ├── demo/                   本地演示页，用来验证交互
+│   └── subtitle/               另一个配套脚本：详情页外挂字幕
+│       ├── README.md
+│       ├── amane-subtitle.user.js
+│       └── demo/
 └── tests/                      仓库级公共测试与宿主桩，不是插件、不参与打包
     └── README.md               里面说明了桩的用途与新增测试的放法
 ```
@@ -52,11 +56,13 @@ amane_plugins/
 ## 配套脚本
 
 Amane 的插件没有界面权限（只有 `probe` / `resolve` / `subtitle` 三个钩子，不能加路由与页面），
-所以「换个播放器界面」这类需求只能落在浏览器侧。本仓库放了一个配套脚本：
+所以「换个播放器界面 / 挂外挂字幕」这类需求只能落在浏览器侧。本仓库放了两个配套脚本，都是纯前端、
+不写服务器磁盘、关掉即恢复原样：
 
 | 脚本 | 配合 | 能力 | 文档 |
 |---|---|---|---|
 | `amane-float-player` | `nas.local` 0.2.0+ | 详情页播放改成浮窗或独立窗口：点文件才加载、关闭即停流、记住播放位置、内置播放面板自动收起 | [userscript/README.md](userscript/README.md) |
+| `amane-subtitle` | 任意详情页 | 外挂字幕：迅雷 / SubtitleCat 搜索、试播校对、中英分字号、时间偏移、本地字幕拖入；字幕只画在画面上，不落盘 | [userscript/subtitle/README.md](userscript/subtitle/README.md) |
 
 它不改 Amane 的任何安装文件，关掉就恢复原样。
 
@@ -73,9 +79,10 @@ Amane 的插件没有界面权限（只有 `probe` / `resolve` / `subtitle` 三�
 把插件目录整体复制到 `{Amane 数据目录}/plugins/sources/<插件 ID>/`（目录名必须与插件 ID 完全一致），
 然后在插件页点「重新加载」。桌面版数据目录一般是 `%LOCALAPPDATA%\Amane`，Docker 版是容器内的 `/data`。
 
-**用户脚本（可选）**：装了 `nas.local` 之后，想要浮窗/独立窗口播放，再装
-[`userscript/amane-float-player.user.js`](userscript/amane-float-player.user.js)（需要 ScriptCat 或
-Tampermonkey），详见 [userscript/README.md](userscript/README.md)。
+**用户脚本（可选，需要 ScriptCat 或 Tampermonkey）**：两个脚本互不依赖，按需装。
+
+- 想把详情页播放换成浮窗 / 独立窗口：[`userscript/amane-float-player.user.js`](userscript/amane-float-player.user.js)，见 [userscript/README.md](userscript/README.md)；
+- 想给片子挂网上的外挂字幕：[`userscript/subtitle/amane-subtitle.user.js`](userscript/subtitle/amane-subtitle.user.js)，见 [userscript/subtitle/README.md](userscript/subtitle/README.md)。
 
 **装完还要配一步**：影片刮削类插件不会自动参与刮削，需要到「设置 → 影片刮削 → 类型路由」把它加进
 对应内容类型的来源列表；再去「字段优先级」决定它排在首位（覆盖在线结果）还是末位（只兜底）。
